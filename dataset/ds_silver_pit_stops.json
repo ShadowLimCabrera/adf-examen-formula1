@@ -1,0 +1,55 @@
+{
+	"name": "ds_silver_pit_stops",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SQL_DW_Formula1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Silver"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "raceId",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "driverId",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "stop",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "lap",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "pit_time",
+				"type": "varchar"
+			},
+			{
+				"name": "duration_sec",
+				"type": "decimal",
+				"precision": 10,
+				"scale": 3
+			},
+			{
+				"name": "milliseconds",
+				"type": "int",
+				"precision": 10
+			}
+		],
+		"typeProperties": {
+			"schema": "silver",
+			"table": "pit_stops"
+		}
+	}
+}
