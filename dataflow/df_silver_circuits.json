@@ -1,0 +1,91 @@
+{
+	"name": "df_silver_circuits",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_bronze_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "limpiezacircuits1"
+				},
+				{
+					"name": "limpiezacircuits2"
+				},
+				{
+					"name": "limpiezacircuits3"
+				},
+				{
+					"name": "limpiezacircuits4"
+				},
+				{
+					"name": "limpiezacircuit5"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          circuitId as string,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as string,",
+				"          lng as string,",
+				"          alt as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(circuitId = toInteger(circuitId)) ~> limpiezacircuits1",
+				"limpiezacircuits1 derive(circuitRef = trim(circuitRef)) ~> limpiezacircuits2",
+				"limpiezacircuits2 derive(name = trim(name)) ~> limpiezacircuits3",
+				"limpiezacircuits3 derive(location = iif(location == '\\\\N' || isNull(location), 'Desconocido', trim(location)),",
+				"          country = iif(country == '\\\\N' || isNull(country), 'Desconocido', trim(country)),",
+				"          lat = iif(lat == '\\\\N' || isNull(lat), toDecimal(null()), toDecimal(lat, 10, 6))) ~> limpiezacircuits4",
+				"limpiezacircuits4 derive(lng = iif(lng == '\\\\N' || isNull(lng), toDecimal(null()), toDecimal(lng, 10, 6)),",
+				"          alt = iif(alt == '\\\\N' || isNull(alt), 0, toInteger(alt))) ~> limpiezacircuit5",
+				"limpiezacircuit5 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuitId as integer,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as decimal(10,6),",
+				"          lng as decimal(10,6),",
+				"          alt as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
