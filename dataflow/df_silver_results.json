@@ -1,0 +1,123 @@
+{
+	"name": "df_silver_results",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_bronze_results",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_results",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "results1"
+				},
+				{
+					"name": "results2"
+				},
+				{
+					"name": "results3"
+				},
+				{
+					"name": "results4"
+				},
+				{
+					"name": "results5"
+				},
+				{
+					"name": "results6"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          resultId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          grid as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          positionOrder as string,",
+				"          points as string,",
+				"          laps as string,",
+				"          time as string,",
+				"          milliseconds as string,",
+				"          fastestLap as string,",
+				"          rank as string,",
+				"          fastestLapTime as string,",
+				"          fastestLapSpeed as string,",
+				"          statusId as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(resultId = toInteger(resultId),",
+				"          raceId = toInteger(raceId),",
+				"          driverId = toInteger(driverId)) ~> results1",
+				"results1 derive(constructorId = toInteger(constructorId),",
+				"          number = iif(number == '\\\\N' || isNull(number), 0, toInteger(number)),",
+				"          grid = toInteger(grid)) ~> results2",
+				"results2 derive(position = iif(position == '\\\\N' || isNull(position), 0, toInteger(position)),",
+				"          positionText = trim(positionText),",
+				"          positionOrder = toInteger(positionOrder)) ~> results3",
+				"results3 derive(points = toDecimal(points, 6, 2),",
+				"          laps = toInteger(laps),",
+				"          time = iif(time == '\\\\N' || isNull(time), 'No terminó', trim(time))) ~> results4",
+				"results4 derive(milliseconds = iif(milliseconds == '\\\\N' || isNull(milliseconds), toLong(0), toLong(milliseconds)),",
+				"          fastestLap = iif(fastestLap == '\\\\N' || isNull(fastestLap), 0, toInteger(fastestLap)),",
+				"          rank = iif(rank == '\\\\N' || isNull(rank), 0, toInteger(rank))) ~> results5",
+				"results5 derive(fastestLapTime = iif(fastestLapTime == '\\\\N' || isNull(fastestLapTime), '00:00.000', trim(fastestLapTime)),",
+				"          fastestLapSpeed = iif(fastestLapSpeed == '\\\\N' || isNull(fastestLapSpeed), toDecimal(0, 8, 3), toDecimal(fastestLapSpeed, 8, 3)),",
+				"          statusId = toInteger(statusId)) ~> results6",
+				"results6 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          resultId as integer,",
+				"          raceId as integer,",
+				"          driverId as integer,",
+				"          constructorId as integer,",
+				"          number as integer,",
+				"          grid as integer,",
+				"          position as integer,",
+				"          positionText as string,",
+				"          positionOrder as integer,",
+				"          points as decimal(6,2),",
+				"          laps as integer,",
+				"          race_time as string,",
+				"          milliseconds as long,",
+				"          fastestLap as integer,",
+				"          rank as integer,",
+				"          fastestLapTime as string,",
+				"          fastestLapSpeed as decimal(8,3),",
+				"          statusId as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
