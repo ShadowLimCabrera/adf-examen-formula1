@@ -1,0 +1,87 @@
+{
+	"name": "df_silver_drivers",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_bronze_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "limpiezadriver1"
+				},
+				{
+					"name": "limpiezadriver2"
+				},
+				{
+					"name": "limpiezadriver3"
+				},
+				{
+					"name": "limpiezadriver4"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverId as string,",
+				"          driverRef as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(driverId = toInteger(driverId),",
+				"          driverRef = trim(driverRef)) ~> limpiezadriver1",
+				"limpiezadriver1 derive(number = iif(number == '\\\\N' || isNull(number), 0, toInteger(number)),",
+				"          code = iif(code == '\\\\N' || isNull(code), 'N/A', upper(trim(code)))) ~> limpiezadriver2",
+				"limpiezadriver2 derive(forename = initCap(concat(trim(forename))),",
+				"          surname = initCap(concat(trim(surname)))) ~> limpiezadriver3",
+				"limpiezadriver3 derive(dob = iif(dob == '\\\\N' || isNull(dob), toDate('1900-01-01', 'yyyy-MM-dd'), toDate(dob, 'yyyy-MM-dd')),",
+				"          nationality = iif(nationality == '\\\\N' || isNull(nationality), 'Desconocida', initCap(trim(nationality)))) ~> limpiezadriver4",
+				"limpiezadriver4 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driverId as integer,",
+				"          driverRef as string,",
+				"          number as integer,",
+				"          code as string,",
+				"          full_name as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
