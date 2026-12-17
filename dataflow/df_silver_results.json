@@ -42,6 +42,9 @@
 				},
 				{
 					"name": "results6"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -87,7 +90,25 @@
 				"results5 derive(fastestLapTime = iif(fastestLapTime == '\\\\N' || isNull(fastestLapTime), '00:00.000', trim(fastestLapTime)),",
 				"          fastestLapSpeed = iif(fastestLapSpeed == '\\\\N' || isNull(fastestLapSpeed), toDecimal(0, 8, 3), toDecimal(fastestLapSpeed, 8, 3)),",
 				"          statusId = toInteger(statusId)) ~> results6",
-				"results6 sink(allowSchemaDrift: true,",
+				"results6 aggregate(groupBy(resultId),",
+				"     raceId = first(raceId),",
+				"          driverId = first(driverId),",
+				"          constructorId = first(constructorId),",
+				"          number = first(number),",
+				"          grid = first(grid),",
+				"          position = first(position),",
+				"          positionText = first(positionText),",
+				"          positionOrder = first(positionOrder),",
+				"          points = first(points),",
+				"          laps = first(laps),",
+				"          time = first(time),",
+				"          milliseconds = first(milliseconds),",
+				"          fastestLap = first(fastestLap),",
+				"          rank = first(rank),",
+				"          fastestLapTime = first(fastestLapTime),",
+				"          fastestLapSpeed = first(fastestLapSpeed),",
+				"          statusId = first(statusId)) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          resultId as integer,",
