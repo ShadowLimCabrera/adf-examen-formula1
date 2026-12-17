@@ -47,7 +47,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
-				"select1 derive(is_finished_flag = iif(equals(status, 'Finished'), 1, 0)) ~> derivedColumn1",
+				"select1 derive(is_finished_flag = equals(status, 'Finished')) ~> derivedColumn1",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
