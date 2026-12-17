@@ -33,6 +33,9 @@
 				},
 				{
 					"name": "race3"
+				},
+				{
+					"name": "select1"
 				}
 			],
 			"scriptLines": [
@@ -67,7 +70,29 @@
 				"          name = initCap(trim(name))) ~> race2",
 				"race2 derive(date = iif(date == '\\\\N' || isNull(date), toDate('1900-01-01', 'yyyy-MM-dd'), toDate(date, 'yyyy-MM-dd')),",
 				"          time = iif(time == '\\\\N' || isNull(time), '00:00:00', trim(time))) ~> race3",
-				"race3 sink(allowSchemaDrift: true,",
+				"race3 select(mapColumn(",
+				"          raceId,",
+				"          year,",
+				"          round,",
+				"          circuitId,",
+				"          name,",
+				"          date,",
+				"          time,",
+				"          url,",
+				"          fp1_date,",
+				"          fp1_time,",
+				"          fp2_date,",
+				"          fp2_time,",
+				"          fp3_date,",
+				"          fp3_time,",
+				"          quali_date,",
+				"          quali_time,",
+				"          sprint_date,",
+				"          sprint_time",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          raceId as integer,",
@@ -85,7 +110,16 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          raceId,",
+				"          year,",
+				"          round,",
+				"          circuitId,",
+				"          name,",
+				"          race_date = date,",
+				"          race_time = time",
+				"     )) ~> sink1"
 			]
 		}
 	}
