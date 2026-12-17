@@ -33,6 +33,9 @@
 				},
 				{
 					"name": "pit3"
+				},
+				{
+					"name": "aggregatepit1"
 				}
 			],
 			"scriptLines": [
@@ -56,7 +59,14 @@
 				"          time = iif(time == '\\\\N' || isNull(time), '00:00:00', trim(time))) ~> pit2",
 				"pit2 derive(duration = iif(duration == '\\\\N' || isNull(duration) || instr(duration, ':') > 0, toDecimal(0, 10, 3), toDecimal(duration, 10, 3)),",
 				"          milliseconds = iif(milliseconds == '\\\\N' || isNull(milliseconds), 0, toInteger(milliseconds))) ~> pit3",
-				"pit3 sink(allowSchemaDrift: true,",
+				"pit3 aggregate(groupBy(raceId,",
+				"          driverId,",
+				"          stop),",
+				"     lap = first(lap),",
+				"          time = first(time),",
+				"          duration = first(duration),",
+				"          milliseconds = first(milliseconds)) ~> aggregatepit1",
+				"aggregatepit1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          raceId as integer,",
