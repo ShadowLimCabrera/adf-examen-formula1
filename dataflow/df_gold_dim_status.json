@@ -47,7 +47,8 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
-				"select1 derive(is_finished_flag = equals(status, 'Finished')) ~> derivedColumn1",
+				"select1 derive(is_finished_flag = equals(status, 'Finished'),",
+				"          status_category = iif(equals(coalesce(status, ''), 'Finished'), 'Finished', 'Other')) ~> derivedColumn1",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
@@ -68,7 +69,8 @@
 				"     mapColumn(",
 				"          status_id = statusId,",
 				"          status_description = status,",
-				"          is_finished_flag",
+				"          is_finished_flag,",
+				"          status_category",
 				"     )) ~> sink1"
 			]
 		}
