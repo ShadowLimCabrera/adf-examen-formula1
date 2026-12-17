@@ -30,7 +30,11 @@
 				"type": "varchar"
 			},
 			{
-				"name": "full_name",
+				"name": "forename",
+				"type": "varchar"
+			},
+			{
+				"name": "surname",
 				"type": "varchar"
 			},
 			{
