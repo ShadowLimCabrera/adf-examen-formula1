@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "race1"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -58,7 +61,8 @@
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
 				"select1 derive(race_time = iif(isNull(race_time) || trim(race_time) == '' || race_time == '\\\\N', toTimestamp(null()), toTimestamp(concat(toString(race_date, 'yyyy-MM-dd'), ' ', race_time), 'yyyy-MM-dd HH:mm:ss'))) ~> race1",
-				"race1 sink(allowSchemaDrift: true,",
+				"race1 filter(!isNull(race_date)) ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          race_sk as integer,",
