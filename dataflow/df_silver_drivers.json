@@ -36,6 +36,9 @@
 				},
 				{
 					"name": "limpiezadriver4"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -62,7 +65,15 @@
 				"          surname = iif(isNull(surname) || surname == '\\\\N' || trim(surname) == '', 'Desconocido', initCap(trim(surname)))) ~> limpiezadriver3",
 				"limpiezadriver3 derive(dob = iif(dob == '\\\\N' || isNull(dob), toDate('1900-01-01', 'yyyy-MM-dd'), toDate(dob, 'yyyy-MM-dd')),",
 				"          nationality = iif(nationality == '\\\\N' || isNull(nationality), 'Desconocida', initCap(trim(nationality)))) ~> limpiezadriver4",
-				"limpiezadriver4 sink(allowSchemaDrift: true,",
+				"limpiezadriver4 aggregate(groupBy(driverId),",
+				"     driverRef = first(driverRef),",
+				"          number = first(number),",
+				"          code = first(code),",
+				"          forename = first(forename),",
+				"          surname = first(surname),",
+				"          dob = first(dob),",
+				"          nationality = first(nationality)) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          driverId as integer,",
