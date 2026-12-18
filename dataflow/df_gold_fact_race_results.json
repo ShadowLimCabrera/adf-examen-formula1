@@ -283,7 +283,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
-				"derivedColumn1 filter(!isNull(race_sk) && !isNull(driver_sk) && !isNull(constructor_sk) && !isNull(circuit_sk) && !isNull(status_sk) && !isNull(date_sk)) ~> filter1",
+				"derivedColumn1 filter(!isNull(race_sk) && !isNull(driver_sk) && !isNull(constructor_sk) && !isNull(circuit_sk) && !isNull(status_sk) && !isNull(date_sk) && points >= 0) ~> filter1",
 				"select1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
